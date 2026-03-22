@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cristian Trading - CT V2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background: radial-gradient(circle at top right, #0f172a, #06080c);
+            font-family: 'Plus_Jakarta_Sans', sans-serif; 
+        }
+        .glass-card { 
+            background: rgba(11, 14, 20, 0.65); 
+            backdrop-filter: blur(30px); 
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+        .input-dark { 
+            background: rgba(15, 18, 24, 0.6); 
+            border: 1px solid #1e293b; 
+            color: white; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .input-dark:focus { 
+            border-color: #22d3ee; 
+            background: rgba(15, 18, 24, 0.9);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+            outline: none; 
+        }
+        .btn-sync:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        .text-neon {
+            color: #22d3ee;
+            text-shadow: 0 0 10px rgba(34, 211, 238, 0.3);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-6">
+
+    <div class="glass-card w-full max-w-lg p-14 rounded-[3rem] relative overflow-hidden text-center">
+        <div class="absolute -top-32 -right-32 w-64 h-64 bg-cyan-500/10 blur-[90px] rounded-full"></div>
+        
+        <div class="relative mb-12">
+            <img src="LOGO CT.png" alt="Logo" class="w-28 h-28 mx-auto mb-8 rounded-3xl border border-white/5 shadow-2xl">
+            <h1 class="text-5xl font-black text-white italic uppercase tracking-tighter">TRADING APP</h1>
+            <p class="text-slate-500 text-[11px] font-bold uppercase tracking-[0.45em] mt-4">Cristian-M Trading Analytics</p>
+        </div>
+
+        <div class="space-y-7 relative text-left">
+            <div>
+                <label class="text-slate-400 text-[10px] font-black uppercase tracking-widest mb-3 block ml-1">Email de Operador</label>
+                <input type="email" id="email" class="input-dark w-full p-5 rounded-2xl text-base" placeholder="usuario@trading.com">
+            </div>
+            
+            <div class="mb-5">
+                <label class="text-slate-400 text-[10px] font-black uppercase tracking-widest block mb-3 ml-1">Contraseña</label>
+                <input type="password" id="password" class="input-dark w-full p-5 rounded-2xl text-base" placeholder="••••••••">
+            </div>
+            
+            <button id="btnLogin" class="w-full bg-cyan-500 text-black font-black py-5 rounded-2xl uppercase text-xs tracking-[0.25em] transition-all duration-300 shadow-lg shadow-cyan-500/15 hover:shadow-cyan-500/30">
+                ENTRAR AL DASHBOARD
+            </button>
+
+            <div class="relative py-4 text-center">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-800/60"></div></div>
+                <div class="relative flex justify-center text-[10px] uppercase font-bold tracking-[0.2em]"><span class="bg-[#0b0e14] px-6 text-slate-600">O Continúa con</span></div>
+            </div>
+
+            <button id="btnGoogle" class="btn-sync w-full bg-white text-black font-bold py-5 rounded-2xl uppercase text-xs tracking-[0.2em] transition-all duration-300 border border-transparent shadow-md flex items-center justify-center gap-4">
+                <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" class="w-6 h-6 block" style="margin: 0; padding: 0;" alt="Google">
+                <span style="display: block; line-height: 1;">CONTINUAR CON GOOGLE</span>
+            </button>
+
+            <div class="flex justify-center gap-10 text-[11px] font-bold uppercase mt-10 tracking-widest">
+                <button onclick="resetPassword()" class="text-neon hover:text-white transition-colors">Olvidé mi contraseña</button>
+                <button onclick="registerUser()" class="text-neon hover:text-white transition-colors">Registrarse</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyArbYymzc4U-mt8WDpvkbY55Jga36Tc7YE",
+            authDomain: "prueba-v2-1bdb6.firebaseapp.com",
+            projectId: "prueba-v2-1bdb6",
+            storageBucket: "prueba-v2-1bdb6.firebasestorage.app",
+            messagingSenderId: "660153428424",
+            appId: "1:660153428424:web:3af3ec110d254486b478fd"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        document.getElementById('btnLogin').onclick = async () => {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            if(!email || !pass) { alert("Llena los campos para entrar"); return; }
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                window.location.href = "index.html";
+            } catch (e) { alert("Credenciales incorrectas."); }
+        };
+
+        window.registerUser = async () => {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            if(!email || pass.length < 6) { alert("Email y clave (min 6 caracteres)"); return; }
+            try {
+                await createUserWithEmailAndPassword(auth, email, pass);
+                alert("Cuenta creada.");
+                window.location.href = "index.html";
+            } catch (e) { alert("Error al registrar."); }
+        };
+
+        window.resetPassword = async () => {
+            const email = document.getElementById('email').value;
+            if(!email) { alert("Escribe tu correo primero"); return; }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                alert("Correo de recuperación enviado.");
+            } catch (e) { alert("Error al enviar el correo."); }
+        };
+
+        document.getElementById('btnGoogle').onclick = async () => {
+            const provider = new GoogleAuthProvider();
+            try {
+                await signInWithPopup(auth, provider);
+                window.location.href = "index.html";
+            } catch (e) { alert("Error con Google."); }
+        };
+    </script>
+</body>
+</html>
